@@ -5,7 +5,7 @@ using VitaLink.Platform.API.Shared.Domain.Repositories;
 namespace VitaLink.Platform.API.ElderCare.Infrastructure.Seeding;
 
 /// <summary>
-///     Creates the test data of ElderCare: three clinics and ten registered professional licenses.
+///     Creates the test data of ElderCare: three clinics and twenty registered professional licenses.
 /// </summary>
 /// <remarks>
 ///     It runs on startup, after the migrations, and is idempotent: rows that already exist are skipped.
@@ -35,7 +35,17 @@ public class ElderCareSeeder(
         ("70890", "Test license holder 7"),
         ("80901", "Test license holder 8"),
         ("91012", "Test license holder 9"),
-        ("1234567", "Test license holder 10")
+        ("1234567", "Test license holder 10"),
+        ("11223", "Test license holder 11"),
+        ("22334", "Test license holder 12"),
+        ("33445", "Test license holder 13"),
+        ("44556", "Test license holder 14"),
+        ("55667", "Test license holder 15"),
+        ("66778", "Test license holder 16"),
+        ("77889", "Test license holder 17"),
+        ("88990", "Test license holder 18"),
+        ("99001", "Test license holder 19"),
+        ("2345678", "Test license holder 20")
     ];
 
     /// <summary>
