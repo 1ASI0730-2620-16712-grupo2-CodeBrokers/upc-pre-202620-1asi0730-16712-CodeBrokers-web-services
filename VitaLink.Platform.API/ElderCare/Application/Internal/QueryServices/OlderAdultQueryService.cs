@@ -63,8 +63,42 @@ public class OlderAdultQueryService(
         GetOlderAdultByIdQuery query,
         CancellationToken cancellationToken = default)
     {
-        return await olderAdultRepository.FindByIdAsync(
+        var olderAdult = await olderAdultRepository.FindByIdAsync(
             new OlderAdultId(query.OlderAdultId),
             cancellationToken);
+        if (olderAdult is null) return null;
+
+        // Outside the user's scope it is treated as not found, so its existence is not revealed.
+        return await CanViewAsync(olderAdult, query.ViewerUserId, query.Viewer, cancellationToken)
+            ? olderAdult
+            : null;
+    }
+
+    // Applies the same rules as the list: assigned, linked or own record.
+    private async Task<bool> CanViewAsync(
+        OlderAdult olderAdult,
+        Guid viewerUserId,
+        PatientViewer viewer,
+        CancellationToken cancellationToken)
+    {
+        switch (viewer)
+        {
+            case PatientViewer.CareProvider:
+            {
+                var provider = await careProviderRepository.FindByUserIdAsync(viewerUserId, cancellationToken);
+                return provider is not null && olderAdult.AssignedProviderId == provider.Id.Value;
+            }
+            case PatientViewer.FamilyCaregiver:
+            {
+                var linkedIds = await familyCaregiverLinkRepository.FindOlderAdultIdsByUserIdAsync(
+                    viewerUserId,
+                    cancellationToken);
+                return linkedIds.Contains(olderAdult.Id.Value);
+            }
+            case PatientViewer.OlderAdult:
+                return olderAdult.UserId == viewerUserId;
+            default:
+                return false;
+        }
     }
 }

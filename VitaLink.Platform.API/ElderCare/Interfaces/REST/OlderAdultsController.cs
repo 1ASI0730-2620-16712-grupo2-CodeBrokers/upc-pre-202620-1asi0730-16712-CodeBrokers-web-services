@@ -50,7 +50,8 @@ public class OlderAdultsController(
     }
 
     /// <summary>
-    ///     Gets one older adult.
+    ///     Gets one older adult of the signed-in user. Answers 404 when it does not exist
+    ///     or is outside the user's scope.
     /// </summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(OlderAdultResource), StatusCodes.Status200OK)]
@@ -59,8 +60,9 @@ public class OlderAdultsController(
         Guid id,
         CancellationToken cancellationToken)
     {
+        var user = HttpContext.GetSignedInUser()!;
         var olderAdult = await queryService.Handle(
-            new GetOlderAdultByIdQuery(id),
+            new GetOlderAdultByIdQuery(id, user.Id.Value, ToPatientViewer(user.Role)),
             cancellationToken);
 
         if (olderAdult is null)
