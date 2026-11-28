@@ -10,17 +10,53 @@ namespace VitaLink.Platform.API.ElderCare.Application.Internal.QueryServices;
 ///     Handles the queries of older adults.
 /// </summary>
 public class OlderAdultQueryService(
-    IOlderAdultRepository olderAdultRepository) : IOlderAdultQueryService
+    IOlderAdultRepository olderAdultRepository,
+    ICareProviderRepository careProviderRepository,
+    IFamilyCaregiverLinkRepository familyCaregiverLinkRepository) : IOlderAdultQueryService
 {
     public async Task<IReadOnlyList<OlderAdult>> Handle(
         GetOlderAdultsQuery query,
         CancellationToken cancellationToken = default)
     {
-        return await olderAdultRepository.SearchAsync(
-            query.Search,
-            query.CareProviderId,
-            query.IsMonitoringActive,
-            cancellationToken);
+        switch (query.Viewer)
+        {
+            case PatientViewer.CareProvider:
+            {
+                // The care provider sees the older adults assigned to them.
+                var provider = await careProviderRepository.FindByUserIdAsync(query.ViewerUserId, cancellationToken);
+                if (provider is null) return [];
+
+                return await olderAdultRepository.SearchAsync(
+                    query.Search,
+                    provider.Id.Value,
+                    query.IsMonitoringActive,
+                    cancellationToken);
+            }
+            case PatientViewer.FamilyCaregiver:
+            {
+                // The family caregiver sees the older adults linked to them.
+                var linkedIds = (await familyCaregiverLinkRepository.FindOlderAdultIdsByUserIdAsync(
+                    query.ViewerUserId,
+                    cancellationToken)).ToHashSet();
+                if (linkedIds.Count == 0) return [];
+
+                var olderAdults = await olderAdultRepository.SearchAsync(
+                    query.Search,
+                    null,
+                    query.IsMonitoringActive,
+                    cancellationToken);
+
+                return olderAdults.Where(olderAdult => linkedIds.Contains(olderAdult.Id.Value)).ToList();
+            }
+            case PatientViewer.OlderAdult:
+            {
+                // The older adult sees only their own record.
+                var own = await olderAdultRepository.FindByUserIdAsync(query.ViewerUserId, cancellationToken);
+                return own is null ? [] : [own];
+            }
+            default:
+                return [];
+        }
     }
 
     public async Task<OlderAdult?> Handle(
