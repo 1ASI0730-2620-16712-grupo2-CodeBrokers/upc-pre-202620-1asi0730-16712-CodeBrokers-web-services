@@ -12,6 +12,15 @@ public interface IOlderAdultRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Gets the older adult whose own account is the given user, if any.
+    /// </summary>
+    /// <param name="userId">User id of the older adult.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task<OlderAdult?> FindByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Lists the older adults ordered by last and first name, with optional filters.
     /// </summary>
     /// <param name="search">Text contained in the full name (case insensitive).</param>
