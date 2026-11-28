@@ -10,7 +10,9 @@ using VitaLink.Platform.API.ElderCare.Domain.Model.Queries;
 using VitaLink.Platform.API.ElderCare.Interfaces.REST.Transform;
 using VitaLink.Platform.API.ElderCare.Interfaces.REST.Resources;
 using VitaLink.Platform.API.IAM.Domain.Model.ValueObjects;
+using VitaLink.Platform.API.ElderCare.Domain.Model.ValueObjects;
 using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
+using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Extensions;
 
 namespace VitaLink.Platform.API.ElderCare.Interfaces.REST;
 
@@ -28,26 +30,28 @@ public class OlderAdultsController(
     IStringLocalizer<CommonMessages> commonLocalizer) : ControllerBase
 {
     /// <summary>
-    ///     Lists the older adults. Filter by <c>search</c> (text in the full name), <c>careProviderId</c>
-    ///     or <c>isMonitoringActive</c>.
+    ///     Lists the older adults of the signed-in user: a care provider sees the ones assigned to them,
+    ///     a family caregiver the ones linked to them and an older adult only their own record.
+    ///     Filter by <c>search</c> (text in the full name) or <c>isMonitoringActive</c>.
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<OlderAdultResource>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetOlderAdults(
         [FromQuery] string? search,
-        [FromQuery] Guid? careProviderId,
         [FromQuery] bool? isMonitoringActive,
         CancellationToken cancellationToken)
     {
+        var user = HttpContext.GetSignedInUser()!;
         var olderAdults = await queryService.Handle(
-            new GetOlderAdultsQuery(search, careProviderId, isMonitoringActive),
+            new GetOlderAdultsQuery(user.Id.Value, ToPatientViewer(user.Role), search, isMonitoringActive),
             cancellationToken);
 
         return Ok(olderAdults.Select(OlderAdultResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
     /// <summary>
-    ///     Gets one older adult.
+    ///     Gets one older adult of the signed-in user. Answers 404 when it does not exist
+    ///     or is outside the user's scope.
     /// </summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(OlderAdultResource), StatusCodes.Status200OK)]
@@ -56,8 +60,9 @@ public class OlderAdultsController(
         Guid id,
         CancellationToken cancellationToken)
     {
+        var user = HttpContext.GetSignedInUser()!;
         var olderAdult = await queryService.Handle(
-            new GetOlderAdultByIdQuery(id),
+            new GetOlderAdultByIdQuery(id, user.Id.Value, ToPatientViewer(user.Role)),
             cancellationToken);
 
         if (olderAdult is null)
@@ -237,6 +242,17 @@ public class OlderAdultsController(
             FieldErrorCode.InvalidBirthDate => localizer["ElderCareInvalidBirthDate"].Value,
             FieldErrorCode.InvalidPhone => localizer["ElderCareInvalidPhone"].Value,
             _ => commonLocalizer["UnexpectedServerError"].Value
+        };
+    }
+
+    // Translates the IAM role into the viewer that Elder Care understands.
+    private static PatientViewer ToPatientViewer(UserRole role)
+    {
+        return role switch
+        {
+            UserRole.CareProvider => PatientViewer.CareProvider,
+            UserRole.FamilyCaregiver => PatientViewer.FamilyCaregiver,
+            _ => PatientViewer.OlderAdult
         };
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using VitaLink.Platform.API.ElderCare.Domain.Model.Aggregates;
 using VitaLink.Platform.API.ElderCare.Domain.Repositories;
 using VitaLink.Platform.API.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
@@ -12,4 +13,13 @@ public class FamilyCaregiverLinkRepository(AppDbContext context)
     : BaseRepository<FamilyCaregiverLink, Guid>(context),
         IFamilyCaregiverLinkRepository
 {
+    public async Task<IReadOnlyList<Guid>> FindOlderAdultIdsByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<FamilyCaregiverLink>()
+            .Where(link => link.UserId == userId)
+            .Select(link => link.OlderAdultId)
+            .ToListAsync(cancellationToken);
+    }
 }

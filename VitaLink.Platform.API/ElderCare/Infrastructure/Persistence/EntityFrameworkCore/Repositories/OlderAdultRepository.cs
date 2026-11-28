@@ -26,6 +26,14 @@ public class OlderAdultRepository(AppDbContext context)
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<OlderAdult?> FindByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<OlderAdult>()
+            .FirstOrDefaultAsync(olderAdult => olderAdult.UserId == userId, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<OlderAdult>> SearchAsync(
         string? search,
         Guid? careProviderId,
