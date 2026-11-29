@@ -14,4 +14,13 @@ public interface IFamilyCaregiverLinkRepository
     Task<IReadOnlyList<Guid>> FindOlderAdultIdsByUserIdAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Gets the user ids of the family caregivers linked to an older adult.
+    /// </summary>
+    /// <param name="olderAdultId">Id of the older adult.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task<IReadOnlyList<Guid>> FindUserIdsByOlderAdultIdAsync(
+        Guid olderAdultId,
+        CancellationToken cancellationToken = default);
 }
