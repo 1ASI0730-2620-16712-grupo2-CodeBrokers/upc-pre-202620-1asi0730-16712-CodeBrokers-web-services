@@ -32,4 +32,13 @@
     <data name="NotificationOlderAdultFallback" xml:space="preserve">
         <value>su familiar</value>
     </data>
+    <data name="NotificationSeverityHigh" xml:space="preserve">
+        <value>alta</value>
+    </data>
+    <data name="NotificationSeverityMedium" xml:space="preserve">
+        <value>media</value>
+    </data>
+    <data name="NotificationSeverityLow" xml:space="preserve">
+        <value>baja</value>
+    </data>
 </root>
