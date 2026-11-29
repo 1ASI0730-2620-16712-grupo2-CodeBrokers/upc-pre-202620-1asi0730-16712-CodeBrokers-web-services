@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using VitaLink.Platform.API.PreventiveMonitoring.Application.Errors;
+using VitaLink.Platform.API.PreventiveMonitoring.Application.QueryServices;
+using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Errors;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Aggregates;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Queries;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Repositories;
-using VitaLink.Platform.API.Shared.Application.Patterns;
+using VitaLink.Platform.API.Shared.Application.Model;
 
 namespace VitaLink.Platform.API.PreventiveMonitoring.Application.Internal.QueryServices;
 
@@ -34,5 +35,14 @@ public class HealthRecordQueryService(IHealthRecordRepository healthRecordReposi
             cancellationToken);
 
         return new Result<IEnumerable<HealthRecord>, GetHealthRecordsError>.Success(records);
+    }
+
+    public async Task<IReadOnlyList<HealthRecord>> Handle(
+        GetLatestHealthRecordsByOlderAdultQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        return await _healthRecordRepository.FindLatestPerTypeAsync(
+            query.OlderAdultId,
+            cancellationToken);
     }
 }

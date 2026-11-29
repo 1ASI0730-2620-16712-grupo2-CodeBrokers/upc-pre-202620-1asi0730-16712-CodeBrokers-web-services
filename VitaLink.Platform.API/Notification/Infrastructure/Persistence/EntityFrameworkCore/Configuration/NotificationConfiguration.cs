@@ -20,7 +20,7 @@ public class NotificationConfiguration : IEntityTypeConfiguration<NotificationAg
     {
         builder.ToTable("notifications", "notification", table =>
         {
-            table.HasCheckConstraint("ck_n_channel", "channel IN ('EMAIL','SMS')");
+            table.HasCheckConstraint("ck_n_channel", "channel IN ('EMAIL','SMS','INAPP')");
             table.HasCheckConstraint("ck_n_status", "status IN ('PENDING','SENT','FAILED')");
             table.HasCheckConstraint("ck_n_attempts", "attempts BETWEEN 0 AND 5");
         });

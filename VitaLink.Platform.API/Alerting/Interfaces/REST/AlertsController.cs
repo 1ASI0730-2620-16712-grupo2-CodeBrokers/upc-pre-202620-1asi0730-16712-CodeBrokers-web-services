@@ -1,15 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using VitaLink.Platform.API.Alerting.Application.Errors;
+using VitaLink.Platform.API.Alerting.Domain.Model.Errors;
 using VitaLink.Platform.API.Alerting.Application.Results;
 using VitaLink.Platform.API.Alerting.Domain.Model.Commands;
-using VitaLink.Platform.API.Shared.Application.Patterns;
-using VitaLink.Platform.API.Resources;
+using VitaLink.Platform.API.Shared.Application.Model;
+using VitaLink.Platform.API.Alerting.Resources;
+using VitaLink.Platform.API.Shared.Resources;
 using VitaLink.Platform.API.Alerting.Domain.Model.Queries;
 using VitaLink.Platform.API.Alerting.Domain.Model.ValueObjects;
-using VitaLink.Platform.API.Alerting.Domain.Services;
-using VitaLink.Platform.API.Alerting.Interfaces.REST.Assemblers;
+using VitaLink.Platform.API.Alerting.Application.CommandServices;
+using VitaLink.Platform.API.Alerting.Application.QueryServices;
+using VitaLink.Platform.API.Alerting.Interfaces.REST.Transform;
 using VitaLink.Platform.API.Alerting.Interfaces.REST.Resources;
+using VitaLink.Platform.API.IAM.Domain.Model.ValueObjects;
+using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace VitaLink.Platform.API.Alerting.Interfaces.REST;
 
@@ -17,13 +21,16 @@ namespace VitaLink.Platform.API.Alerting.Interfaces.REST;
 ///     Exposes alert creation, paginated searches and alert details.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("[controller]")]
 public class AlertsController(IAlertQueryService queryService, IAlertCommandService commandService,
-    IStringLocalizer<SharedResource> localizer) : ControllerBase
+    IStringLocalizer<AlertingMessages> localizer,
+    IStringLocalizer<CommonMessages> commonLocalizer) : ControllerBase
 {
     /// <summary>
     ///     Evaluates a health record and creates a pending alert when an active rule is violated.
     /// </summary>
+    [Authorize(UserRole.CareProvider)]
     [HttpPost]
     [ProducesResponseType(typeof(AlertEvaluationResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(AlertEvaluationResource), StatusCodes.Status201Created)]
@@ -57,8 +64,8 @@ public class AlertsController(IAlertQueryService queryService, IAlertCommandServ
                 Problem(statusCode: StatusCodes.Status404NotFound,
                     title: localizer["AlertingHealthRecordNotFound"].Value),
             _ => Problem(statusCode: StatusCodes.Status500InternalServerError,
-                title: localizer["UnexpectedServerError"].Value,
-                detail: localizer["UnexpectedErrorProcessingRequest"].Value)
+                title: commonLocalizer["UnexpectedServerError"].Value,
+                detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
         };
     }
 

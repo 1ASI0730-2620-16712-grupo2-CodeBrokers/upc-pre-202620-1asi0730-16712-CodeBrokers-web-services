@@ -1,25 +1,32 @@
 using System.Net.Mime;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using VitaLink.Platform.API.Alerting.Application.Errors;
+using VitaLink.Platform.API.Alerting.Domain.Model.Errors;
 using VitaLink.Platform.API.Alerting.Domain.Model.Entities;
 using VitaLink.Platform.API.Alerting.Domain.Model.ValueObjects;
-using VitaLink.Platform.API.Alerting.Domain.Services;
-using VitaLink.Platform.API.Alerting.Interfaces.REST.Assemblers;
+using VitaLink.Platform.API.Alerting.Application.CommandServices;
+using VitaLink.Platform.API.Alerting.Application.QueryServices;
+using VitaLink.Platform.API.Alerting.Interfaces.REST.Transform;
 using VitaLink.Platform.API.Alerting.Interfaces.REST.Resources;
-using VitaLink.Platform.API.Resources;
-using VitaLink.Platform.API.Shared.Application.Patterns;
+using VitaLink.Platform.API.Alerting.Resources;
+using VitaLink.Platform.API.Shared.Resources;
+using VitaLink.Platform.API.Shared.Application.Model;
+using VitaLink.Platform.API.IAM.Domain.Model.ValueObjects;
+using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace VitaLink.Platform.API.Alerting.Interfaces.REST;
 
 /// <summary>Registers and retrieves the observation for an alert.</summary>
 [ApiController]
+[Authorize]
 [Route("alerts/{alertId:guid}/observation")]
 [Produces(MediaTypeNames.Application.Json)]
 public class AlertObservationsController(IAlertObservationCommandService commandService,
     IAlertObservationQueryService queryService, IAlertQueryService alerts,
-    IStringLocalizer<SharedResource> localizer) : ControllerBase
+    IStringLocalizer<AlertingMessages> localizer,
+    IStringLocalizer<CommonMessages> commonLocalizer) : ControllerBase
 {
+    [Authorize(UserRole.CareProvider)]
     [HttpPost]
     [ProducesResponseType(typeof(AlertObservationResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -81,6 +88,6 @@ public class AlertObservationsController(IAlertObservationCommandService command
 
     private ObjectResult UnexpectedError() =>
         Problem(statusCode: StatusCodes.Status500InternalServerError,
-            title: localizer["UnexpectedServerError"].Value,
-            detail: localizer["UnexpectedErrorProcessingRequest"].Value);
+            title: commonLocalizer["UnexpectedServerError"].Value,
+            detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value);
 }

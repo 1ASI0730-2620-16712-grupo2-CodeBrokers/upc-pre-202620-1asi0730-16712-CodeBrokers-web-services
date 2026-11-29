@@ -2,13 +2,16 @@
 using System.Net.Mime;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using VitaLink.Platform.API.Alerting.Application.Errors;
-using VitaLink.Platform.API.Alerting.Domain.Services;
+using VitaLink.Platform.API.Alerting.Domain.Model.Errors;
+using VitaLink.Platform.API.Alerting.Application.CommandServices;
+using VitaLink.Platform.API.Alerting.Application.QueryServices;
 using VitaLink.Platform.API.Alerting.Interfaces.REST.Resources;
 using VitaLink.Platform.API.Alerting.Interfaces.REST.Transform;
-using VitaLink.Platform.API.Resources;
+using VitaLink.Platform.API.Alerting.Resources;
+using VitaLink.Platform.API.Shared.Resources;
 using VitaLink.Platform.API.Alerting.Domain.Model.ValueObjects;
-using VitaLink.Platform.API.Alerting.Interfaces.REST.Assemblers;
+using VitaLink.Platform.API.IAM.Domain.Model.ValueObjects;
+using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace VitaLink.Platform.API.Alerting.Interfaces.REST;
 
@@ -16,16 +19,19 @@ namespace VitaLink.Platform.API.Alerting.Interfaces.REST;
 ///     Exposes alert status change operations.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("alerts/{alertId:guid}/status")]
 [Produces(MediaTypeNames.Application.Json)]
 public class AlertStatusController(
     IAlertStatusCommandService commandService,
     IAlertQueryService queryService,
-    IStringLocalizer<SharedResource> localizer) : ControllerBase
+    IStringLocalizer<AlertingMessages> localizer,
+    IStringLocalizer<CommonMessages> commonLocalizer) : ControllerBase
 {
     /// <summary>
     ///     Updates an alert status with optimistic concurrency control.
     /// </summary>
+    [Authorize(UserRole.CareProvider, UserRole.FamilyCaregiver)]
     [HttpPatch]
     [ProducesResponseType(typeof(AlertStatusResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -82,7 +88,7 @@ public class AlertStatusController(
                 UpdateAlertStatusError.AlertNotFound =>
                     Problem(
                         statusCode: StatusCodes.Status404NotFound,
-                        title: localizer["ResourceNotFound"].Value),
+                        title: commonLocalizer["ResourceNotFound"].Value),
 
                 UpdateAlertStatusError.InvalidTransition =>
                     Problem(
@@ -92,11 +98,11 @@ public class AlertStatusController(
                 UpdateAlertStatusError.ConcurrencyConflict =>
                     Problem(
                         statusCode: StatusCodes.Status409Conflict,
-                        title: localizer["ConcurrencyConflict"].Value),
+                        title: commonLocalizer["ConcurrencyConflict"].Value),
 
                 _ => Problem(
                     statusCode: StatusCodes.Status500InternalServerError,
-                    title: localizer["UnexpectedServerError"].Value)
+                    title: commonLocalizer["UnexpectedServerError"].Value)
             });
     }
     /// <summary>
@@ -133,7 +139,7 @@ public class AlertStatusController(
         {
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
-                title: localizer["ResourceNotFound"].Value);
+                title: commonLocalizer["ResourceNotFound"].Value);
         }
 
         var history = alert.StatusHistory

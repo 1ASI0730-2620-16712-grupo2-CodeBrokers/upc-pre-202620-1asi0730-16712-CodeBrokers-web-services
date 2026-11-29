@@ -1,0 +1,83 @@
+
+
+
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="IamInvalidRole" xml:space="preserve">
+        <value>The role must be CARE_PROVIDER or FAMILY_CAREGIVER.</value>
+    </data>
+    <data name="IamInvalidEmail" xml:space="preserve">
+        <value>The email address is not valid.</value>
+    </data>
+    <data name="IamInvalidPassword" xml:space="preserve">
+        <value>The password must have between 8 and 72 characters.</value>
+    </data>
+    <data name="IamRoleNotAllowed" xml:space="preserve">
+        <value>This role cannot be registered through sign-up.</value>
+    </data>
+    <data name="IamEmailAlreadyRegistered" xml:space="preserve">
+        <value>An account with this email already exists.</value>
+    </data>
+    <data name="IamInvalidCredentials" xml:space="preserve">
+        <value>The email or password is incorrect.</value>
+    </data>
+    <data name="IamAccountDisabled" xml:space="preserve">
+        <value>This account is not enabled to sign in.</value>
+    </data>
+    <data name="IamInvalidProfile" xml:space="preserve">
+        <value>The first name, last name and specialty are required for a care provider and cannot exceed their maximum length.</value>
+    </data>
+    <data name="IamUnauthorized" xml:space="preserve">
+        <value>Sign in to continue.</value>
+    </data>
+    <data name="IamForbidden" xml:space="preserve">
+        <value>Your role does not have access to this resource.</value>
+    </data>
+    <data name="IamTooManyAttempts" xml:space="preserve">
+        <value>Too many sign-in attempts. Try again in a minute.</value>
+    </data> 
+    <data name="IamInvalidLicense" xml:space="preserve">
+        <value>The professional license is not valid or is not registered.</value>
+    </data>
+    <data name="IamLicenseAlreadyInUse" xml:space="preserve">
+        <value>The professional license is already used by another account.</value>
+    </data>
+    <data name="IamClinicNotFound" xml:space="preserve">
+        <value>The selected clinic does not exist.</value>
+    </data> 
+    <data name="IamRegistrationFieldRequired" xml:space="preserve">
+        <value>This field is required.</value>
+    </data>
+    <data name="IamRegistrationFieldTooLong" xml:space="preserve">
+        <value>The text cannot exceed {0} characters.</value>
+    </data>
+    <data name="IamRegistrationInvalidBirthDate" xml:space="preserve">
+        <value>The birth date is required and cannot be in the future.</value>
+    </data>
+    <data name="IamRegistrationMeasurementOutOfRange" xml:space="preserve">
+        <value>The value must be between {0} and {1}.</value>
+    </data>
+    <data name="IamRegistrationPressureOrder" xml:space="preserve">
+        <value>The systolic pressure must be higher than the diastolic pressure.</value>
+    </data>
+    <data name="IamRegistrationAuthorizationRequired" xml:space="preserve">
+        <value>You must confirm that you are authorized to register this patient.</value>
+    </data>
+    <data name="IamRegistrationProviderNotFound" xml:space="preserve">
+        <value>The selected doctor does not exist.</value>
+    </data>
+    <data name="IamRegistrationProviderInactive" xml:space="preserve">
+        <value>The selected doctor is not active.</value>
+    </data>
+</root>

@@ -7,25 +7,29 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using VitaLink.Platform.API.PreventiveMonitoring.Application.Errors;
-using VitaLink.Platform.API.PreventiveMonitoring.Application.Internal.CommandServices;
-using VitaLink.Platform.API.PreventiveMonitoring.Application.Internal.QueryServices;
+using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Errors;
+using VitaLink.Platform.API.PreventiveMonitoring.Application.CommandServices;
+using VitaLink.Platform.API.PreventiveMonitoring.Application.QueryServices;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Aggregates;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Queries;
 using VitaLink.Platform.API.PreventiveMonitoring.Interfaces.REST.Resources;
 using VitaLink.Platform.API.PreventiveMonitoring.Interfaces.REST.Transform;
-using VitaLink.Platform.API.Resources;
-using VitaLink.Platform.API.Shared.Application.Patterns;
+using VitaLink.Platform.API.PreventiveMonitoring.Resources;
+using VitaLink.Platform.API.Shared.Resources;
+using VitaLink.Platform.API.Shared.Application.Model;
+using VitaLink.Platform.API.IAM.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace VitaLink.Platform.API.PreventiveMonitoring.Interfaces.REST;
 
 [ApiController]
+[Authorize]
 [Route("older-adults/{olderAdultId:guid}/health-records")]
 [Produces(MediaTypeNames.Application.Json)]
 public class HealthRecordsController(
     IHealthRecordCommandService healthRecordCommandService,
     IHealthRecordQueryService healthRecordQueryService,
-    IStringLocalizer<SharedResource> localizer) : ControllerBase
+    IStringLocalizer<PreventiveMonitoringMessages> localizer,
+    IStringLocalizer<CommonMessages> commonLocalizer) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> CreateHealthRecord(
@@ -50,11 +54,27 @@ public class HealthRecordsController(
                 CreateHealthRecordError.InvalidUnit => Problem(statusCode: 400, title: localizer["HealthRecordInvalidUnit"].Value),
                 CreateHealthRecordError.InvalidNote => Problem(statusCode: 400, title: localizer["HealthRecordInvalidNote"].Value),
                 CreateHealthRecordError.EmptyRecord => Problem(statusCode: 400, title: localizer["HealthRecordEmpty"].Value),
-                _ => Problem(statusCode: 500, title: localizer["UnexpectedServerError"].Value, detail: localizer["UnexpectedErrorProcessingRequest"].Value)
+                _ => Problem(statusCode: 500, title: commonLocalizer["UnexpectedServerError"].Value, detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
             },
 
-            _ => Problem(statusCode: 500, title: localizer["UnexpectedServerError"].Value, detail: localizer["UnexpectedErrorProcessingRequest"].Value)
+            _ => Problem(statusCode: 500, title: commonLocalizer["UnexpectedServerError"].Value, detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
         };
+    }
+
+    /// <summary>
+    ///     Gets the most recent measurement of each type for the older adult, used by the status view.
+    /// </summary>
+    [HttpGet("latest")]
+    [ProducesResponseType(typeof(IEnumerable<HealthRecordResource>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetLatestHealthRecords(
+        [FromRoute] Guid olderAdultId,
+        CancellationToken cancellationToken)
+    {
+        var records = await healthRecordQueryService.Handle(
+            new GetLatestHealthRecordsByOlderAdultQuery(olderAdultId),
+            cancellationToken);
+
+        return Ok(records.Select(HealthRecordResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
     [HttpGet]
@@ -76,10 +96,10 @@ public class HealthRecordsController(
             Result<IEnumerable<HealthRecord>, GetHealthRecordsError>.Failure failure => failure.Error switch
             {
                 GetHealthRecordsError.InvalidDateRange => Problem(statusCode: 400, title: localizer["HealthRecordInvalidDateRange"].Value),
-                _ => Problem(statusCode: 500, title: localizer["UnexpectedServerError"].Value, detail: localizer["UnexpectedErrorProcessingRequest"].Value)
+                _ => Problem(statusCode: 500, title: commonLocalizer["UnexpectedServerError"].Value, detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
             },
 
-            _ => Problem(statusCode: 500, title: localizer["UnexpectedServerError"].Value, detail: localizer["UnexpectedErrorProcessingRequest"].Value)
+            _ => Problem(statusCode: 500, title: commonLocalizer["UnexpectedServerError"].Value, detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
         };
     }
 }
