@@ -209,9 +209,9 @@ namespace VitaLink.Platform.API.Migrations
                         .IsUnique()
                         .HasDatabaseName("i_x_clinics_name");
 
-                     b.ToTable("clinics", "elder_care");
+                    b.ToTable("clinics", "elder_care");
                 });
-                      
+
             modelBuilder.Entity("VitaLink.Platform.API.ElderCare.Domain.Model.Aggregates.FamilyCaregiverLink", b =>
                 {
                     b.Property<Guid>("Id")
@@ -449,7 +449,7 @@ namespace VitaLink.Platform.API.Migrations
                         {
                             t.HasCheckConstraint("ck_n_attempts", "attempts BETWEEN 0 AND 5");
 
-                            t.HasCheckConstraint("ck_n_channel", "channel IN ('EMAIL','SMS')");
+                            t.HasCheckConstraint("ck_n_channel", "channel IN ('EMAIL','SMS','INAPP')");
 
                             t.HasCheckConstraint("ck_n_status", "status IN ('PENDING','SENT','FAILED')");
                         });

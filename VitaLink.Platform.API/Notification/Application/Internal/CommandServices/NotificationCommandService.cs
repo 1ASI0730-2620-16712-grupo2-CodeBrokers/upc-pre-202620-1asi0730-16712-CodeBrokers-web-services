@@ -33,7 +33,7 @@ public class NotificationCommandService(
         SendAlertNotificationCommand command, CancellationToken cancellationToken = default)
     {
         var notification = await notificationRepository.FindByAlertAndRecipientAsync(
-            command.AlertId, command.RecipientId, NotificationChannel.Email, cancellationToken);
+            command.AlertId, command.RecipientId, command.Channel, cancellationToken);
 
         if (notification is not null)
         {
@@ -54,12 +54,14 @@ public class NotificationCommandService(
         else
         {
             notification = new NotificationAggregate(
-                command.RecipientId, NotificationChannel.Email, BuildAlertContent(command));
+                command.RecipientId, command.Channel, BuildAlertContent(command));
             notification.LinkToAlert(command.AlertId);
             await notificationRepository.AddAsync(notification, cancellationToken);
         }
 
-        var delivered = await TrySendAsync(notification, command.RecipientEmail, cancellationToken);
+        var delivered = command.Channel == NotificationChannel.InApp
+            ? MarkAsDeliveredInApp(notification)
+            : await TrySendAsync(notification, command.RecipientEmail, cancellationToken);
 
         try
         {
@@ -75,6 +77,15 @@ public class NotificationCommandService(
         return delivered
             ? new Result<NotificationAggregate, SendAlertNotificationError>.Success(notification)
             : Fail(SendAlertNotificationError.DeliveryFailed);
+    }
+
+    /// <summary>
+    ///     An in-app notification needs no provider: it is delivered as soon as it is saved.
+    /// </summary>
+    private static bool MarkAsDeliveredInApp(NotificationAggregate notification)
+    {
+        notification.MarkAsSent(new DeliveryReceipt($"in-app-{Guid.NewGuid():N}", DateTimeOffset.UtcNow));
+        return true;
     }
 
     private MessageContent BuildAlertContent(SendAlertNotificationCommand command)

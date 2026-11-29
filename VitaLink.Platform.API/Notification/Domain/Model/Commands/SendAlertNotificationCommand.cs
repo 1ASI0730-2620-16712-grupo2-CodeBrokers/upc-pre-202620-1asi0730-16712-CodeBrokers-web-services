@@ -1,3 +1,5 @@
+using VitaLink.Platform.API.Notification.Domain.Model.ValueObjects;
+
 namespace VitaLink.Platform.API.Notification.Domain.Model.Commands;
 
 /// <summary>
@@ -12,10 +14,12 @@ namespace VitaLink.Platform.API.Notification.Domain.Model.Commands;
 /// <param name="RecipientEmail">Email address of the recipient.</param>
 /// <param name="OlderAdultName">Name of the older adult the alert is about.</param>
 /// <param name="Severity">Severity of the alert, as shown in the message.</param>
+/// <param name="Channel">Channel of the notification; email by default.</param>
 public record SendAlertNotificationCommand(
     Guid AlertId,
     Guid RecipientId,
     string RecipientEmail,
     string OlderAdultName,
-    string Severity);
+    string Severity,
+    NotificationChannel Channel = NotificationChannel.Email);
     
