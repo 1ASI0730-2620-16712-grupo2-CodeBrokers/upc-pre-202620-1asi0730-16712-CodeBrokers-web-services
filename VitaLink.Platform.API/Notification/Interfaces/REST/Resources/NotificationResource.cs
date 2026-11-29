@@ -9,7 +9,7 @@ namespace VitaLink.Platform.API.Notification.Interfaces.REST.Resources;
 /// <param name="Id">Notification identifier.</param>
 /// <param name="RecipientId">User that receives the notification.</param>
 /// <param name="RelatedAlertId">Alert that originated the notification, if any.</param>
-/// <param name="Channel">Delivery channel (EMAIL or SMS).</param>
+/// <param name="Channel">Delivery channel (EMAIL, SMS or INAPP).</param>
 /// <param name="Status">Delivery status (PENDING, SENT or FAILED).</param>
 /// <param name="Attempts">Number of delivery attempts.</param>
 /// <param name="CreatedAt">Creation date.</param>

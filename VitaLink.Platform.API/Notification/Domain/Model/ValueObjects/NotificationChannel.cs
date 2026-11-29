@@ -9,5 +9,8 @@ public enum NotificationChannel
     Email,
 
     /// <summary>Notification delivered by SMS.</summary>
-    Sms
+    Sms,
+
+    /// <summary>Notification shown inside the application, with no message sent outside.</summary>
+    InApp
 }

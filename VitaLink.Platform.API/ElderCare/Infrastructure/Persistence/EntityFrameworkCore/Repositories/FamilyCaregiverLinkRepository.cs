@@ -22,4 +22,15 @@ public class FamilyCaregiverLinkRepository(AppDbContext context)
             .Select(link => link.OlderAdultId)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Guid>> FindUserIdsByOlderAdultIdAsync(
+        Guid olderAdultId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<FamilyCaregiverLink>()
+            .Where(link => link.OlderAdultId == olderAdultId)
+            .Select(link => link.UserId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
 }
