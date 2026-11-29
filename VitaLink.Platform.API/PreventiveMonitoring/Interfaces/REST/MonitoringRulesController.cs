@@ -11,6 +11,7 @@ using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Errors;
 using VitaLink.Platform.API.PreventiveMonitoring.Application.CommandServices;
 using VitaLink.Platform.API.PreventiveMonitoring.Application.QueryServices;
 using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Aggregates;
+using VitaLink.Platform.API.PreventiveMonitoring.Domain.Model.Commands;
 using VitaLink.Platform.API.PreventiveMonitoring.Interfaces.REST.Resources;
 using VitaLink.Platform.API.PreventiveMonitoring.Interfaces.REST.Transform;
 using VitaLink.Platform.API.PreventiveMonitoring.Resources;
@@ -65,10 +66,30 @@ public class MonitoringRulesController(
             Result<MonitoringRule, CreateMonitoringRuleError>.Failure { Error: CreateMonitoringRuleError.DuplicateActiveRule } =>
                 Problem(statusCode: StatusCodes.Status409Conflict,
                     title: localizer["MonitoringRuleDuplicateActive"].Value),
+            Result<MonitoringRule, CreateMonitoringRuleError>.Failure { Error: CreateMonitoringRuleError.InvalidRangeNesting } =>
+                Problem(statusCode: StatusCodes.Status400BadRequest,
+                    title: localizer["MonitoringRuleInvalidNesting"].Value),
             _ => Problem(statusCode: StatusCodes.Status500InternalServerError,
                 title: commonLocalizer["UnexpectedServerError"].Value,
                 detail: commonLocalizer["UnexpectedErrorProcessingRequest"].Value)
         };
+    }
+
+    /// <summary>
+    ///     Removes a monitoring rule. The rule is deactivated and kept for history.
+    /// </summary>
+    [Authorize(UserRole.CareProvider)]
+    [HttpDelete("{ruleId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteMonitoringRule(Guid ruleId, CancellationToken cancellationToken)
+    {
+        var removed = await commandService.Handle(new DeactivateMonitoringRuleCommand(ruleId), cancellationToken);
+
+        return removed
+            ? NoContent()
+            : Problem(statusCode: StatusCodes.Status404NotFound,
+                title: localizer["MonitoringRuleNotFound"].Value);
     }
 
     /// <summary>

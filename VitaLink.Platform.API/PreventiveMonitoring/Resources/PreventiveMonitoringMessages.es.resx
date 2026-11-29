@@ -53,4 +53,10 @@
     <data name="MonitoringRuleDuplicateActive" xml:space="preserve">
         <value>Ya existe una regla activa para este adulto mayor, tipo de registro y severidad.</value>
     </data>
+    <data name="MonitoringRuleNotFound" xml:space="preserve">
+        <value>No se encontró la regla de monitoreo.</value>
+    </data>
+    <data name="MonitoringRuleInvalidNesting" xml:space="preserve">
+        <value>Una regla de mayor severidad debe cubrir un rango más amplio que las de menor severidad de la misma medición, con al menos 1 unidad de diferencia por lado.</value>
+    </data>
 </root>

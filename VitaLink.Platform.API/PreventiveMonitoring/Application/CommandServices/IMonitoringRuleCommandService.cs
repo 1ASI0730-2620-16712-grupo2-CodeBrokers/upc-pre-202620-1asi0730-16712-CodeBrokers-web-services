@@ -21,4 +21,14 @@ public interface IMonitoringRuleCommandService
     Task<Result<MonitoringRule, CreateMonitoringRuleError>> Handle(
         CreateMonitoringRuleCommand command,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Deactivates a monitoring rule so it no longer applies. The rule is kept for history.
+    /// </summary>
+    /// <param name="command">The rule to deactivate.</param>
+    /// <param name="cancellationToken">Token to cancel the asynchronous operation.</param>
+    /// <returns><c>true</c> if the rule was found and deactivated; otherwise, <c>false</c>.</returns>
+    Task<bool> Handle(
+        DeactivateMonitoringRuleCommand command,
+        CancellationToken cancellationToken = default);
 }
