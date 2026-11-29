@@ -197,7 +197,9 @@ builder.Services.AddHttpClient(ResendEmailSenderService.HttpClientName, client =
 var emailOptions = builder.Configuration.GetSection(EmailSenderOptions.SectionName).Get<EmailSenderOptions>()
                    ?? new EmailSenderOptions();
 
-if (emailOptions.HasApiKey)
+if (emailOptions.UsesSmtp)
+    builder.Services.AddScoped<IEmailSenderService, SmtpEmailSenderService>();
+else if (emailOptions.HasApiKey)
     builder.Services.AddScoped<IEmailSenderService, ResendEmailSenderService>();
 else
     builder.Services.AddScoped<IEmailSenderService, LoggingEmailSenderService>();
