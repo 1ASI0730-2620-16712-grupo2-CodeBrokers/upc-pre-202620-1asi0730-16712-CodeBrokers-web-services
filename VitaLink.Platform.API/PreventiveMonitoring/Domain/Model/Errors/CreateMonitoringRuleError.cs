@@ -23,5 +23,11 @@ public enum CreateMonitoringRuleError
     /// <summary>
     ///     An active rule already exists for the older adult, record type and severity.
     /// </summary>
-    DuplicateActiveRule
+    DuplicateActiveRule,
+
+    /// <summary>
+    ///     A rule of higher severity must cover a wider range than the rules of lower severity
+    ///     of the same older adult and record type.
+    /// </summary>
+    InvalidRangeNesting
 }
